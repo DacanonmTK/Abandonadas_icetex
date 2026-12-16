@@ -1,0 +1,49 @@
+RELIQUIDADOR ICETEX v1.1.0 - PRUEBAS EN EL EQUIPO DE UN ANALISTA
+
+Anote para cada prueba: OK / FALLA, fecha, equipo y observaciones.
+Use datos enmascarados o de prueba. Lo que está aquí NO se ha verificado fuera
+del equipo de desarrollo (RG-009: los datos no salen del equipo).
+
+PREPARACIÓN
+[ ] 1. En un equipo sin nada instalado: Preparar_Entorno.bat termina con
+       "Equipo listo" sin pedir administrador ni internet.
+[ ] 2. Repetirlo termina igual.
+[ ] 3. El antivirus (Sentinel) no bloquea ni demora la preparación ni la apertura.
+[ ] 4. Qualys/inventario: anotar las librerías nuevas que aparecen (openpyxl 3.1.5, et_xmlfile 2.0.0).
+[ ] 5. En un equipo sin Python 3.15 ni 3.13: el mensaje pide avisar a soporte.
+
+PANTALLA (TAR-032, manual)
+[ ] 6. Ejecutar_Reliquidador.bat abre la ventana negra y la pantalla en Edge (modo aplicación).
+[ ] 7. Elegir cada archivo con el botón y arrastrando; un archivo que no es .xlsx se rechaza.
+[ ] 8. El Excel de cuentas abierto en Excel (guardado): anotar si se lee o pide cerrarlo.
+[ ] 9. Cerrar la ventana a mitad de un cálculo: la herramienta no se cierra sola.
+[ ] 10. El texto de la pantalla se lee bien con el zoom de Windows del analista (100 %, 125 %).
+
+CORRIDA Y TIEMPOS (≈425 000 cuentas)
+[ ] 11. Tiempo de "Leer y validar cuentas": ____ min
+[ ] 12. Tiempo de "Calcular": ____ min
+[ ] 13. Tiempo de "Generar salidas": ____ min · tamaño del reporte de control: ____ MB
+[ ] 14. Tamaño del insumo del mes siguiente (.xlsx): ____ MB · memoria máxima usada: ____ GB
+[ ] 15. El avance de la pantalla se mueve durante todo el cálculo.
+[ ] 16. Sentinel no frena la escritura de las salidas; anotar si hubo demora.
+
+CONTROLES Y SALIDAS
+[ ] 17. C-01: no deja calcular sin marcar la casilla; con una columna faltante el insumo se bloquea.
+[ ] 18. C-02: con una cuenta 2-23 pide decidir; "Continuar sin estas cuentas" genera el archivo sin ellas.
+[ ] 19. C-03: las descargas se habilitan solo al confirmar los totales.
+[ ] 20. El archivo VA abierto en el Bloc de notas: primera línea de 113 caracteres, detalle de 75, CRLF.
+[ ] 21. Generar de nuevo con el mismo consecutivo: pregunta y conserva el anterior con otro nombre.
+[ ] 22. Carpeta de salida sin permisos o disco lleno: mensaje en español y sin archivo VA a medias.
+[ ] 23. El insumo del mes siguiente se carga como insumo de la corrida del mes siguiente sin cambios.
+
+EQUIVALENCIA CON EL LIBRO ACTUAL
+[ ] 24. Repetir tests\test_equivalencia.py en el equipo del cliente (en desarrollo: 988 cuentas, 0 diferencias).
+[ ] 26. Cargar insumo y tasas en .xlsb: mismo resultado que en .xlsx. Si pyxlsb no está en el equipo, anotar la solicitud a TI.
+[ ] 27. Proceso INACTIVAS con el insumo de abandonadas: genera VI…TXT con punto decimal, fechas aaaammdd, detalle de 73 sin los dos ceros iniciales y primera línea de 113.
+[ ] 28. Con INACTIVAS y CONTRATO de 20 dígitos (o ABANDONADAS con 18): aparece el aviso de CONTRATO en la revisión y no bloquea.
+[ ] 29. Botón Salir: pide confirmación, cierra la ventana y la ventana negra; deshabilitado mientras calcula.
+[ ] 30. La barra de tareas muestra el birrete azul y no el globo de Edge.
+[ ] 25. Pedir una muestra con cuentas corrientes y con las llaves 2-5, 2-7 y 2-20 (la actual solo cubre ahorros).
+
+CIERRE
+Equipo: ______  Analista: ______  Fecha: ______  Resultado general: ______

@@ -1,0 +1,62 @@
+proceso: Reliquidación de cuentas abandonadas ICETEX
+pool: Reliquidador ICETEX (AS-IS Excel + macro Causacion)
+vista: AS-IS
+nombre_archivo: Reliquidador_ICETEX
+
+carriles:
+  - {id: analista, nombre: Analista de captaciones}
+  - {id: macro, nombre: Libro Excel con macro Causacion}
+
+externos:
+  - {id: fuente, nombre: "Maestra de cuentas BGDMAE y DTF", posicion: arriba}
+  - {id: destino, nombre: "Destino del archivo VA (por confirmar)", posicion: abajo}
+
+nodos:
+  - {id: inicio, tipo: inicio, nombre: Inicio de mes, carril: analista}
+  - {id: T-01, tipo: tarea, nombre: Pegar insumo en hoja Datos, carril: analista}
+  - {id: T-02, tipo: tarea, nombre: Actualizar DTF y hojas de tasas, carril: analista}
+  - {id: T-03, tipo: tarea, nombre: Fijar periodo y consecutivo, carril: analista}
+  - {id: T-04, tipo: tarea, nombre: Ejecutar macro Causacion, carril: analista}
+  - {id: G-01, tipo: exclusivo, nombre: "¿Hoy es 31/12/2026 o después?", carril: macro}
+  - {id: S-01, tipo: subproceso, nombre: Reliquidar cuenta por cuenta, carril: macro}
+  - {id: T-06, tipo: tarea, nombre: Guardar y marcar punto de control, carril: macro}
+  - {id: G-02, tipo: exclusivo, nombre: "¿Quedan cuentas?", carril: macro}
+  - {id: T-07, tipo: tarea, nombre: Revisar totales y controles, carril: analista}
+  - {id: T-08, tipo: tarea, nombre: Generar archivo plano VA, carril: analista}
+  - {id: fin, tipo: fin, nombre: "Fin: archivo VA entregado", carril: analista}
+  - {id: fin2, tipo: fin, nombre: "Fin: macro no calcula", carril: macro}
+
+flujos:
+  - inicio > T-01
+  - T-01 > T-02
+  - T-02 > T-03
+  - T-03 > T-04
+  - T-04 > G-01
+  - G-01 > S-01: No
+  - G-01 > fin2: Sí
+  - S-01 > T-06
+  - T-06 > G-02
+  - G-02 > S-01: Sí
+  - G-02 > T-07: No
+  - T-07 > T-08
+  - T-08 > fin
+
+mensajes:
+  - fuente > T-01: Cuentas inactivas e interés acumulado previo
+  - fuente > T-02: DTF diaria y políticas de tasas
+  - T-08 > destino: Archivo VA0101300nnn.TXT
+
+datos:
+  - {id: D-01, nombre: "Hoja Datos (insumo)", entra_a: [T-01]}
+  - {id: D-02, nombre: "Hojas DTF y 26 hojas de tasas", entra_a: [T-02]}
+  - {id: D-03, nombre: "Hoja Datos (resultado)", sale_de: [S-01]}
+  - {id: D-04, nombre: "VA0101300nnn.TXT", sale_de: [T-08]}
+
+mejoras:
+  - {id: M-01, tarea: T-01, texto: Cargar insumo con validación previa}
+  - {id: M-02, tarea: T-03, texto: Un solo dato de periodo}
+  - {id: M-03, tarea: G-01, texto: Quitar fecha de caducidad (ACLARAR)}
+  - {id: M-04, tarea: S-01, texto: Cálculo masivo sin copiar fila a fila}
+  - {id: M-05, tarea: T-06, texto: Punto de control sin pisar datos}
+  - {id: M-06, tarea: T-08, texto: TXT generado por la herramienta}
+  - {id: M-07, tarea: T-07, texto: Resumen y controles automáticos}

@@ -1,0 +1,70 @@
+flowchart LR
+    %% Generado por el plugin sdd desde el modelo; no editar a mano
+    classDef evento fill:#FFFFFF,stroke:#006EC9,stroke-width:2px,color:#001B2D;
+    classDef fin fill:#FFFFFF,stroke:#003866,stroke-width:4px,color:#001B2D;
+    classDef tarea fill:#EAF3FC,stroke:#006EC9,stroke-width:2px,color:#001B2D;
+    classDef decision fill:#FFFFFF,stroke:#005AA3,stroke-width:2px,color:#003866;
+    classDef datos fill:#DDE9F6,stroke:#005AA3,stroke-width:1.5px,color:#003866;
+    classDef externo fill:#F2F5F8,stroke:#7A8794,stroke-width:1.5px,stroke-dasharray:5 3,color:#003866;
+    classDef mejora fill:#FFFFFF,stroke:#F14F44,stroke-width:2px,color:#424242;
+    classDef error fill:#FFFFFF,stroke:#F14F44,stroke-width:2px,color:#F14F44;
+    fuente[["Excel de cuentas y<br>archivo de tasas"]]:::externo
+    destino[["Destino del archivo VA<br>(fuera de la solución)"]]:::externo
+    subgraph carril_analista["Analista de captaciones"]
+        inicio(["Inicio de mes"]):::evento
+        T_01["Cargar Excel de<br>cuentas"]:::tarea
+        T_02["Cargar archivo de<br>tasas"]:::tarea
+        T_03["Elegir mes y<br>consecutivo"]:::tarea
+        T_04["Confirmar insumo<br>(C-01) y calcular"]:::tarea
+        T_11["Revisar cuentas sin<br>tasa (C-02)"]:::tarea
+        T_07["Revisar totales y<br>confirmar (C-03)"]:::tarea
+        T_10["Descargar y entregar<br>archivo VA"]:::tarea
+        fin(["Fin: archivo VA<br>entregado"]):::fin
+    end
+    subgraph carril_herramienta["Reliquidador (pantalla web local + motor<br>Python)"]
+        T_09["Validar cuentas tasas<br>y periodo"]:::tarea
+        G_01{"¿Insumo bloqueado?"}:::decision
+        S_01["Reliquidar todas las<br>cuentas ⊞"]:::tarea
+        G_02{"¿Hay cuentas sin tasa?"}:::decision
+        G_03{"×"}:::decision
+        T_08["Generar archivo VA y<br>reportes"]:::tarea
+        ERR_01(("Falla de<br>sistema")):::error
+        ERR_02(("Falla de<br>sistema")):::error
+        fin2(["Fin: corrida fallida"]):::fin
+    end
+    D_01[/"Excel de cuentas (25<br>columnas)"/]:::datos
+    D_02[/"Archivo de tasas<br>(.xlsx)"/]:::datos
+    D_03[/"VA0101300nnn.TXT"/]:::datos
+    D_04[/"Reporte de control<br>(.xlsx)"/]:::datos
+    D_05[/"Insumo del mes<br>siguiente (.xlsx)"/]:::datos
+    A_01[("Registro de corridas<br>(logs)")]:::datos
+
+    S_01 -. "error" .-> ERR_01
+    T_08 -. "error" .-> ERR_02
+    inicio --> T_01
+    T_01 --> T_02
+    T_02 --> T_03
+    T_03 --> T_09
+    T_09 --> G_01
+    G_01 -- "No" --> T_04
+    G_01 -- "Sí" --> T_01
+    T_04 --> S_01
+    S_01 --> G_02
+    G_02 -- "Sí" --> T_11
+    G_02 -- "No" --> G_03
+    T_11 --> G_03
+    G_03 --> T_08
+    T_08 --> T_07
+    T_07 --> T_10
+    T_10 --> fin
+    ERR_01 --> fin2
+    ERR_02 --> fin2
+    D_01 -.-> T_01
+    D_02 -.-> T_02
+    T_08 -.-> D_03
+    T_08 -.-> D_04
+    T_08 -.-> D_05
+    T_08 -.-> A_01
+    fuente -. "Excel de cuentas armado por el<br>analista" .-> T_01
+    fuente -. "Archivo de tasas guardado en<br>Excel" .-> T_02
+    T_10 -. "Archivo VA0101300nnn.TXT" .-> destino

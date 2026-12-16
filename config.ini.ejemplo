@@ -1,0 +1,6 @@
+; Copie este archivo como config.ini (es opcional). config.ini no se versiona.
+; Solo lleva rutas (RG-011): tasas, vigencias y constantes viven en el código y en el archivo de tasas.
+[rutas]
+; Carpeta de trabajo de este equipo (entrada\, salida\, logs\).
+; Si no se puede escribir en ella se usa %LOCALAPPDATA%\Reliquidador_ICETEX con un aviso.
+; carpeta_local = C:\Reliquidador_ICETEX

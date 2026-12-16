@@ -1,0 +1,18 @@
+config.ini
+*.xlsx
+salida/
+logs/
+entrada/
+dist/
+libs/
+__pycache__/
+.pytest_cache/
+!tests/archivos/*
+!plantillas/plantilla_cuentas.xlsx
+
+# No se suben: tasas reales del banco, macro legacy (nombre y codigo de un empleado), datos locales
+plantillas/plantilla_tasas.xlsx
+macro.txt
+muestra_icetex.xlsx
+*.tmp
+.claude/

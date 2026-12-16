@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn2:definitions xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" id="Definiciones_1" targetNamespace="http://www.bizagi.com/bpmn20" exporter="plugin sdd" exporterVersion="0.2">
+  <bpmn2:collaboration id="Colaboracion_1">
+    <bpmn2:participant id="Participante_1" name="Reliquidador ICETEX (AS-IS Excel + macro Causacion)" processRef="Proceso_1"/>
+    <bpmn2:participant id="fuente" name="Maestra de cuentas BGDMAE y DTF"/>
+    <bpmn2:participant id="destino" name="Destino del archivo VA (por confirmar)"/>
+    <bpmn2:messageFlow id="MF1" name="Cuentas inactivas e interés acumulado previo" sourceRef="fuente" targetRef="T-01"/>
+    <bpmn2:messageFlow id="MF2" name="DTF diaria y políticas de tasas" sourceRef="fuente" targetRef="T-02"/>
+    <bpmn2:messageFlow id="MF3" name="Archivo VA0101300nnn.TXT" sourceRef="T-08" targetRef="destino"/>
+  </bpmn2:collaboration>
+  <bpmn2:process id="Proceso_1" name="Reliquidación de cuentas abandonadas ICETEX" isExecutable="false">
+    <bpmn2:laneSet id="LaneSet_1">
+      <bpmn2:lane id="Carril_analista" name="Analista de captaciones">
+        <bpmn2:flowNodeRef>inicio</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>T-01</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>T-02</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>T-03</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>T-04</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>T-07</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>T-08</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>fin</bpmn2:flowNodeRef>
+      </bpmn2:lane>
+      <bpmn2:lane id="Carril_macro" name="Libro Excel con macro Causacion">
+        <bpmn2:flowNodeRef>G-01</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>S-01</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>T-06</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>G-02</bpmn2:flowNodeRef>
+        <bpmn2:flowNodeRef>fin2</bpmn2:flowNodeRef>
+      </bpmn2:lane>
+    </bpmn2:laneSet>
+    <bpmn2:startEvent id="inicio" name="Inicio de mes">
+      <bpmn2:outgoing>F1</bpmn2:outgoing>
+    </bpmn2:startEvent>
+    <bpmn2:task id="T-01" name="Pegar insumo en hoja Datos">
+      <bpmn2:incoming>F1</bpmn2:incoming>
+      <bpmn2:outgoing>F2</bpmn2:outgoing>
+      <bpmn2:dataInputAssociation id="DIA_D-01_T-01">
+        <bpmn2:sourceRef>D-01</bpmn2:sourceRef>
+      </bpmn2:dataInputAssociation>
+    </bpmn2:task>
+    <bpmn2:task id="T-02" name="Actualizar DTF y hojas de tasas">
+      <bpmn2:incoming>F2</bpmn2:incoming>
+      <bpmn2:outgoing>F3</bpmn2:outgoing>
+      <bpmn2:dataInputAssociation id="DIA_D-02_T-02">
+        <bpmn2:sourceRef>D-02</bpmn2:sourceRef>
+      </bpmn2:dataInputAssociation>
+    </bpmn2:task>
+    <bpmn2:task id="T-03" name="Fijar periodo y consecutivo">
+      <bpmn2:incoming>F3</bpmn2:incoming>
+      <bpmn2:outgoing>F4</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="T-04" name="Ejecutar macro Causacion">
+      <bpmn2:incoming>F4</bpmn2:incoming>
+      <bpmn2:outgoing>F5</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:exclusiveGateway id="G-01" name="¿Hoy es 31/12/2026 o después?">
+      <bpmn2:incoming>F5</bpmn2:incoming>
+      <bpmn2:outgoing>F6</bpmn2:outgoing>
+      <bpmn2:outgoing>F7</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:subProcess id="S-01" name="Reliquidar cuenta por cuenta">
+      <bpmn2:incoming>F6</bpmn2:incoming>
+      <bpmn2:incoming>F10</bpmn2:incoming>
+      <bpmn2:outgoing>F8</bpmn2:outgoing>
+      <bpmn2:dataOutputAssociation id="DOA_S-01_D-03">
+        <bpmn2:targetRef>D-03</bpmn2:targetRef>
+      </bpmn2:dataOutputAssociation>
+    </bpmn2:subProcess>
+    <bpmn2:task id="T-06" name="Guardar y marcar punto de control">
+      <bpmn2:incoming>F8</bpmn2:incoming>
+      <bpmn2:outgoing>F9</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:exclusiveGateway id="G-02" name="¿Quedan cuentas?">
+      <bpmn2:incoming>F9</bpmn2:incoming>
+      <bpmn2:outgoing>F10</bpmn2:outgoing>
+      <bpmn2:outgoing>F11</bpmn2:outgoing>
+    </bpmn2:exclusiveGateway>
+    <bpmn2:task id="T-07" name="Revisar totales y controles">
+      <bpmn2:incoming>F11</bpmn2:incoming>
+      <bpmn2:outgoing>F12</bpmn2:outgoing>
+    </bpmn2:task>
+    <bpmn2:task id="T-08" name="Generar archivo plano VA">
+      <bpmn2:incoming>F12</bpmn2:incoming>
+      <bpmn2:outgoing>F13</bpmn2:outgoing>
+      <bpmn2:dataOutputAssociation id="DOA_T-08_D-04">
+        <bpmn2:targetRef>D-04</bpmn2:targetRef>
+      </bpmn2:dataOutputAssociation>
+    </bpmn2:task>
+    <bpmn2:endEvent id="fin" name="Fin: archivo VA entregado">
+      <bpmn2:incoming>F13</bpmn2:incoming>
+    </bpmn2:endEvent>
+    <bpmn2:endEvent id="fin2" name="Fin: macro no calcula">
+      <bpmn2:incoming>F7</bpmn2:incoming>
+    </bpmn2:endEvent>
+    <bpmn2:sequenceFlow id="F1" name="" sourceRef="inicio" targetRef="T-01"/>
+    <bpmn2:sequenceFlow id="F2" name="" sourceRef="T-01" targetRef="T-02"/>
+    <bpmn2:sequenceFlow id="F3" name="" sourceRef="T-02" targetRef="T-03"/>
+    <bpmn2:sequenceFlow id="F4" name="" sourceRef="T-03" targetRef="T-04"/>
+    <bpmn2:sequenceFlow id="F5" name="" sourceRef="T-04" targetRef="G-01"/>
+    <bpmn2:sequenceFlow id="F6" name="No" sourceRef="G-01" targetRef="S-01"/>
+    <bpmn2:sequenceFlow id="F7" name="Sí" sourceRef="G-01" targetRef="fin2"/>
+    <bpmn2:sequenceFlow id="F8" name="" sourceRef="S-01" targetRef="T-06"/>
+    <bpmn2:sequenceFlow id="F9" name="" sourceRef="T-06" targetRef="G-02"/>
+    <bpmn2:sequenceFlow id="F10" name="Sí" sourceRef="G-02" targetRef="S-01"/>
+    <bpmn2:sequenceFlow id="F11" name="No" sourceRef="G-02" targetRef="T-07"/>
+    <bpmn2:sequenceFlow id="F12" name="" sourceRef="T-07" targetRef="T-08"/>
+    <bpmn2:sequenceFlow id="F13" name="" sourceRef="T-08" targetRef="fin"/>
+    <bpmn2:dataObject id="D-01_obj"/>
+    <bpmn2:dataObjectReference id="D-01" name="Hoja Datos (insumo)" dataObjectRef="D-01_obj"/>
+    <bpmn2:dataObject id="D-02_obj"/>
+    <bpmn2:dataObjectReference id="D-02" name="Hojas DTF y 26 hojas de tasas" dataObjectRef="D-02_obj"/>
+    <bpmn2:dataObject id="D-03_obj"/>
+    <bpmn2:dataObjectReference id="D-03" name="Hoja Datos (resultado)" dataObjectRef="D-03_obj"/>
+    <bpmn2:dataObject id="D-04_obj"/>
+    <bpmn2:dataObjectReference id="D-04" name="VA0101300nnn.TXT" dataObjectRef="D-04_obj"/>
+    <bpmn2:textAnnotation id="Anot_M-01">
+      <bpmn2:text>M-01 · Cargar insumo con validación previa</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Asoc_M-01" sourceRef="Anot_M-01" targetRef="T-01"/>
+    <bpmn2:textAnnotation id="Anot_M-02">
+      <bpmn2:text>M-02 · Un solo dato de periodo</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Asoc_M-02" sourceRef="Anot_M-02" targetRef="T-03"/>
+    <bpmn2:textAnnotation id="Anot_M-03">
+      <bpmn2:text>M-03 · Quitar fecha de caducidad (ACLARAR)</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Asoc_M-03" sourceRef="Anot_M-03" targetRef="G-01"/>
+    <bpmn2:textAnnotation id="Anot_M-04">
+      <bpmn2:text>M-04 · Cálculo masivo sin copiar fila a fila</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Asoc_M-04" sourceRef="Anot_M-04" targetRef="S-01"/>
+    <bpmn2:textAnnotation id="Anot_M-05">
+      <bpmn2:text>M-05 · Punto de control sin pisar datos</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Asoc_M-05" sourceRef="Anot_M-05" targetRef="T-06"/>
+    <bpmn2:textAnnotation id="Anot_M-06">
+      <bpmn2:text>M-06 · TXT generado por la herramienta</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Asoc_M-06" sourceRef="Anot_M-06" targetRef="T-08"/>
+    <bpmn2:textAnnotation id="Anot_M-07">
+      <bpmn2:text>M-07 · Resumen y controles automáticos</bpmn2:text>
+    </bpmn2:textAnnotation>
+    <bpmn2:association id="Asoc_M-07" sourceRef="Anot_M-07" targetRef="T-07"/>
+    <bpmn2:textAnnotation id="Leyenda_1">
+      <bpmn2:text>LEYENDA / NOMENCLATURA
+- Evento de inicio: arranca el proceso
+- Evento de fin: termina el proceso
+- Tarea: paso o actividad
+- Subproceso: agrupa un ciclo o bloque de pasos
+- Decisión: sigue solo una rama
+- Objeto de datos: archivo de entrada o salida
+- Flujo de secuencia: orden de ejecución
+- Asociación de datos: qué entra o sale
+- Flujo de mensaje: comunicación con externos
+- Participante externo (caja negra)
+- Carril: rol que ejecuta las tareas
+- Mejora propuesta (M-xx)</bpmn2:text>
+    </bpmn2:textAnnotation>
+  </bpmn2:process>
+  <bpmndi:BPMNDiagram id="Diagrama_1">
+    <bpmndi:BPMNPlane id="Plano_1" bpmnElement="Colaboracion_1">
+      <bpmndi:BPMNShape id="fuente_di" bpmnElement="fuente" isHorizontal="true">
+        <omgdc:Bounds x="20" y="76" width="2396" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="destino_di" bpmnElement="destino" isHorizontal="true">
+        <omgdc:Bounds x="20" y="856" width="2396" height="62"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participante_1_di" bpmnElement="Participante_1" isHorizontal="true">
+        <omgdc:Bounds x="20" y="184" width="2396" height="626"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Carril_analista_di" bpmnElement="Carril_analista" isHorizontal="true">
+        <omgdc:Bounds x="54" y="184" width="2362" height="246"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Carril_macro_di" bpmnElement="Carril_macro" isHorizontal="true">
+        <omgdc:Bounds x="54" y="430" width="2362" height="380"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="inicio_di" bpmnElement="inicio">
+        <omgdc:Bounds x="169" y="328" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="122" y="370" width="130" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T-01_di" bpmnElement="T-01">
+        <omgdc:Bounds x="302" y="311" width="150" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T-02_di" bpmnElement="T-02">
+        <omgdc:Bounds x="492" y="311" width="150" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T-03_di" bpmnElement="T-03">
+        <omgdc:Bounds x="682" y="311" width="150" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T-04_di" bpmnElement="T-04">
+        <omgdc:Bounds x="872" y="311" width="150" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G-01_di" bpmnElement="G-01" isMarkerVisible="true">
+        <omgdc:Bounds x="1114" y="569" width="46" height="46"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1052" y="529" width="170" height="32"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S-01_di" bpmnElement="S-01" isExpanded="false">
+        <omgdc:Bounds x="1252" y="557" width="150" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T-06_di" bpmnElement="T-06">
+        <omgdc:Bounds x="1442" y="557" width="150" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G-02_di" bpmnElement="G-02" isMarkerVisible="true">
+        <omgdc:Bounds x="1684" y="569" width="46" height="46"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1622" y="529" width="170" height="32"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T-07_di" bpmnElement="T-07">
+        <omgdc:Bounds x="1822" y="311" width="150" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T-08_di" bpmnElement="T-08">
+        <omgdc:Bounds x="2012" y="311" width="150" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin_di" bpmnElement="fin">
+        <omgdc:Bounds x="2259" y="328" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="2212" y="370" width="130" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fin2_di" bpmnElement="fin2">
+        <omgdc:Bounds x="1309" y="690" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1262" y="732" width="130" height="40"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D-01_di" bpmnElement="D-01">
+        <omgdc:Bounds x="372" y="196" width="34" height="44"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="412" y="198" width="104" height="48"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D-02_di" bpmnElement="D-02">
+        <omgdc:Bounds x="562" y="196" width="34" height="44"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="602" y="198" width="104" height="48"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D-03_di" bpmnElement="D-03">
+        <omgdc:Bounds x="1322" y="442" width="34" height="44"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1362" y="444" width="104" height="48"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D-04_di" bpmnElement="D-04">
+        <omgdc:Bounds x="2082" y="196" width="34" height="44"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="2122" y="198" width="104" height="48"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Anot_M-01_di" bpmnElement="Anot_M-01">
+        <omgdc:Bounds x="732" y="196" width="170" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Anot_M-02_di" bpmnElement="Anot_M-02">
+        <omgdc:Bounds x="912" y="196" width="170" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Anot_M-03_di" bpmnElement="Anot_M-03">
+        <omgdc:Bounds x="1132" y="442" width="170" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Anot_M-04_di" bpmnElement="Anot_M-04">
+        <omgdc:Bounds x="1482" y="442" width="170" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Anot_M-05_di" bpmnElement="Anot_M-05">
+        <omgdc:Bounds x="1672" y="442" width="170" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Anot_M-06_di" bpmnElement="Anot_M-06">
+        <omgdc:Bounds x="2242" y="196" width="170" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Anot_M-07_di" bpmnElement="Anot_M-07">
+        <omgdc:Bounds x="1892" y="196" width="170" height="70"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Leyenda_1_di" bpmnElement="Leyenda_1">
+        <omgdc:Bounds x="20" y="950" width="360" height="210"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F1_di" bpmnElement="F1">
+        <omgdi:waypoint x="205" y="346"/>
+        <omgdi:waypoint x="302" y="346"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F2_di" bpmnElement="F2">
+        <omgdi:waypoint x="452" y="346"/>
+        <omgdi:waypoint x="492" y="346"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F3_di" bpmnElement="F3">
+        <omgdi:waypoint x="642" y="346"/>
+        <omgdi:waypoint x="682" y="346"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F4_di" bpmnElement="F4">
+        <omgdi:waypoint x="832" y="346"/>
+        <omgdi:waypoint x="872" y="346"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F5_di" bpmnElement="F5">
+        <omgdi:waypoint x="1022" y="346"/>
+        <omgdi:waypoint x="1094" y="346"/>
+        <omgdi:waypoint x="1094" y="592"/>
+        <omgdi:waypoint x="1114" y="592"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F6_di" bpmnElement="F6">
+        <omgdi:waypoint x="1160" y="592"/>
+        <omgdi:waypoint x="1252" y="592"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1225" y="576" width="13" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F7_di" bpmnElement="F7">
+        <omgdi:waypoint x="1137" y="615"/>
+        <omgdi:waypoint x="1137" y="708"/>
+        <omgdi:waypoint x="1309" y="708"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1282" y="692" width="13" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F8_di" bpmnElement="F8">
+        <omgdi:waypoint x="1402" y="592"/>
+        <omgdi:waypoint x="1442" y="592"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F9_di" bpmnElement="F9">
+        <omgdi:waypoint x="1592" y="592"/>
+        <omgdi:waypoint x="1684" y="592"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10">
+        <omgdi:waypoint x="1730" y="592"/>
+        <omgdi:waypoint x="1750" y="592"/>
+        <omgdi:waypoint x="1750" y="779"/>
+        <omgdi:waypoint x="1232" y="779"/>
+        <omgdi:waypoint x="1232" y="592"/>
+        <omgdi:waypoint x="1252" y="592"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1225" y="594" width="13" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11">
+        <omgdi:waypoint x="1707" y="569"/>
+        <omgdi:waypoint x="1707" y="346"/>
+        <omgdi:waypoint x="1822" y="346"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="1795" y="330" width="13" height="14"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12">
+        <omgdi:waypoint x="1972" y="346"/>
+        <omgdi:waypoint x="2012" y="346"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13">
+        <omgdi:waypoint x="2162" y="346"/>
+        <omgdi:waypoint x="2259" y="346"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF1_di" bpmnElement="MF1">
+        <omgdi:waypoint x="347" y="138"/>
+        <omgdi:waypoint x="347" y="311"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="353" y="146" width="263" height="15"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF2_di" bpmnElement="MF2">
+        <omgdi:waypoint x="537" y="138"/>
+        <omgdi:waypoint x="537" y="311"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="543" y="162" width="188" height="15"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MF3_di" bpmnElement="MF3">
+        <omgdi:waypoint x="2057" y="381"/>
+        <omgdi:waypoint x="2057" y="856"/>
+        <bpmndi:BPMNLabel>
+          <omgdc:Bounds x="2063" y="834" width="148" height="15"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DIA_D-01_T-01_di" bpmnElement="DIA_D-01_T-01">
+        <omgdi:waypoint x="389" y="242"/>
+        <omgdi:waypoint x="377" y="311"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DIA_D-02_T-02_di" bpmnElement="DIA_D-02_T-02">
+        <omgdi:waypoint x="579" y="242"/>
+        <omgdi:waypoint x="567" y="311"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_S-01_D-03_di" bpmnElement="DOA_S-01_D-03">
+        <omgdi:waypoint x="1327" y="557"/>
+        <omgdi:waypoint x="1339" y="488"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DOA_T-08_D-04_di" bpmnElement="DOA_T-08_D-04">
+        <omgdi:waypoint x="2087" y="311"/>
+        <omgdi:waypoint x="2099" y="242"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Asoc_M-01_di" bpmnElement="Asoc_M-01">
+        <omgdi:waypoint x="732" y="215"/>
+        <omgdi:waypoint x="377" y="311"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Asoc_M-02_di" bpmnElement="Asoc_M-02">
+        <omgdi:waypoint x="912" y="215"/>
+        <omgdi:waypoint x="757" y="311"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Asoc_M-03_di" bpmnElement="Asoc_M-03">
+        <omgdi:waypoint x="1132" y="461"/>
+        <omgdi:waypoint x="1137" y="569"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Asoc_M-04_di" bpmnElement="Asoc_M-04">
+        <omgdi:waypoint x="1482" y="461"/>
+        <omgdi:waypoint x="1327" y="557"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Asoc_M-05_di" bpmnElement="Asoc_M-05">
+        <omgdi:waypoint x="1672" y="461"/>
+        <omgdi:waypoint x="1517" y="557"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Asoc_M-06_di" bpmnElement="Asoc_M-06">
+        <omgdi:waypoint x="2242" y="215"/>
+        <omgdi:waypoint x="2087" y="311"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Asoc_M-07_di" bpmnElement="Asoc_M-07">
+        <omgdi:waypoint x="1892" y="215"/>
+        <omgdi:waypoint x="1897" y="311"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn2:definitions>

@@ -1,0 +1,68 @@
+flowchart LR
+    %% Generado por el plugin sdd desde el modelo; no editar a mano
+    classDef evento fill:#FFFFFF,stroke:#006EC9,stroke-width:2px,color:#001B2D;
+    classDef fin fill:#FFFFFF,stroke:#003866,stroke-width:4px,color:#001B2D;
+    classDef tarea fill:#EAF3FC,stroke:#006EC9,stroke-width:2px,color:#001B2D;
+    classDef decision fill:#FFFFFF,stroke:#005AA3,stroke-width:2px,color:#003866;
+    classDef datos fill:#DDE9F6,stroke:#005AA3,stroke-width:1.5px,color:#003866;
+    classDef externo fill:#F2F5F8,stroke:#7A8794,stroke-width:1.5px,stroke-dasharray:5 3,color:#003866;
+    classDef mejora fill:#FFFFFF,stroke:#F14F44,stroke-width:2px,color:#424242;
+    classDef error fill:#FFFFFF,stroke:#F14F44,stroke-width:2px,color:#F14F44;
+    fuente[["Maestra de cuentas<br>BGDMAE y DTF"]]:::externo
+    destino[["Destino del archivo VA<br>(por confirmar)"]]:::externo
+    subgraph carril_analista["Analista de captaciones"]
+        inicio(["Inicio de mes"]):::evento
+        T_01["Pegar insumo en hoja<br>Datos"]:::tarea
+        T_02["Actualizar DTF y hojas<br>de tasas"]:::tarea
+        T_03["Fijar periodo y<br>consecutivo"]:::tarea
+        T_04["Ejecutar macro<br>Causacion"]:::tarea
+        T_07["Revisar totales y<br>controles"]:::tarea
+        T_08["Generar archivo plano<br>VA"]:::tarea
+        fin(["Fin: archivo VA<br>entregado"]):::fin
+    end
+    subgraph carril_macro["Libro Excel con macro Causacion"]
+        G_01{"¿Hoy es 31/12/2026 o<br>después?"}:::decision
+        S_01["Reliquidar cuenta por<br>cuenta ⊞"]:::tarea
+        T_06["Guardar y marcar punto<br>de control"]:::tarea
+        G_02{"¿Quedan cuentas?"}:::decision
+        fin2(["Fin: macro no calcula"]):::fin
+    end
+    D_01[/"Hoja Datos (insumo)"/]:::datos
+    D_02[/"Hojas DTF y 26 hojas<br>de tasas"/]:::datos
+    D_03[/"Hoja Datos (resultado)"/]:::datos
+    D_04[/"VA0101300nnn.TXT"/]:::datos
+    M_01{{"M-01: Cargar insumo con<br>validación previa"}}:::mejora
+    M_02{{"M-02: Un solo dato de<br>periodo"}}:::mejora
+    M_03{{"M-03: Quitar fecha de<br>caducidad (ACLARAR)"}}:::mejora
+    M_04{{"M-04: Cálculo masivo sin<br>copiar fila a fila"}}:::mejora
+    M_05{{"M-05: Punto de control sin<br>pisar datos"}}:::mejora
+    M_06{{"M-06: TXT generado por la<br>herramienta"}}:::mejora
+    M_07{{"M-07: Resumen y controles<br>automáticos"}}:::mejora
+
+    inicio --> T_01
+    T_01 --> T_02
+    T_02 --> T_03
+    T_03 --> T_04
+    T_04 --> G_01
+    G_01 -- "No" --> S_01
+    G_01 -- "Sí" --> fin2
+    S_01 --> T_06
+    T_06 --> G_02
+    G_02 -- "Sí" --> S_01
+    G_02 -- "No" --> T_07
+    T_07 --> T_08
+    T_08 --> fin
+    D_01 -.-> T_01
+    D_02 -.-> T_02
+    S_01 -.-> D_03
+    T_08 -.-> D_04
+    fuente -. "Cuentas inactivas e interés<br>acumulado previo" .-> T_01
+    fuente -. "DTF diaria y políticas de<br>tasas" .-> T_02
+    T_08 -. "Archivo VA0101300nnn.TXT" .-> destino
+    T_01 -.- M_01
+    T_03 -.- M_02
+    G_01 -.- M_03
+    S_01 -.- M_04
+    T_06 -.- M_05
+    T_08 -.- M_06
+    T_07 -.- M_07

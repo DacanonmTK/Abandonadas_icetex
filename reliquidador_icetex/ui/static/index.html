@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reliquidador ICETEX</title>
+  <link rel="icon" type="image/png" sizes="256x256" href="icono.png?t={{TOKEN}}">
+  <link rel="stylesheet" href="estilos.css?t={{TOKEN}}">
+  <script src="app.js?t={{TOKEN}}" defer></script>
+</head>
+<body data-modo="operacion" data-token="{{TOKEN}}">
+  <header>
+    <div class="marca">
+      <img class="logo" src="logo-teknei.png?t={{TOKEN}}" alt="Teknei">
+      <div class="titulo">
+        <h1>Reliquidador de cuentas abandonadas ICETEX</h1>
+        <p>Calcule la remuneración del mes y genere el archivo plano (VA de abandonadas o VI de inactivas)</p>
+      </div>
+    </div>
+    <div id="cabecera"></div>
+  </header>
+  <div id="avisos"></div>
+  <p id="mensaje" class="mensaje" role="alert" hidden></p>
+  <p id="senal" class="senal" aria-live="polite" hidden></p>
+  <main>
+    <section class="panel" id="paso1">
+      <h2><span class="num-paso">1</span> Proceso y periodo</h2>
+      <div class="periodo">
+        <label>Proceso <select id="proceso"><option value="">Elija…</option><option value="ABANDONADAS">Abandonadas</option><option value="INACTIVAS">Inactivas</option></select></label>
+        <label>Mes <select id="mes"><option value="">Elija…</option></select></label>
+        <label>Año <input id="anio" type="number" min="2000" max="2100"></label>
+        <label>Consecutivo <input id="consecutivo" type="number" min="1" max="99999" inputmode="numeric"></label>
+      </div>
+      <p id="periodo-texto" class="resumen-periodo" hidden></p>
+    </section>
+    <section class="panel" id="paso2">
+      <h2><span class="num-paso">2</span> Archivos</h2>
+      <div class="zonas">
+        <div class="zona" id="zona-cuentas">
+          <strong>Excel de cuentas</strong>
+          <p id="estado-cuentas" class="tenue">Arrastre aquí el archivo o</p>
+          <button type="button" class="secundario" id="elegir-cuentas">Elegir…</button>
+          <input type="file" id="selector-cuentas" hidden accept=".xlsx,.xlsm,.xlsb">
+          <a class="tenue" href="api/plantilla/cuentas?t={{TOKEN}}" download>Descargar plantilla vacía</a>
+        </div>
+        <div class="zona" id="zona-tasas">
+          <strong>Archivo de tasas</strong>
+          <p id="estado-tasas" class="tenue">Arrastre aquí el archivo o</p>
+          <button type="button" class="secundario" id="elegir-tasas">Elegir…</button>
+          <input type="file" id="selector-tasas" hidden accept=".xlsx,.xlsm,.xlsb">
+          <a class="tenue" href="api/plantilla/tasas?t={{TOKEN}}" download>Descargar archivo de tasas (con las tasas actuales)</a>
+        </div>
+      </div>
+      <button type="button" id="validar" disabled>Validar</button>
+    </section>
+    <section class="panel" id="paso3" hidden>
+      <h2><span class="num-paso">3</span> Revisión del insumo</h2>
+      <div id="revision"></div>
+    </section>
+    <section class="panel" id="paso4" hidden>
+      <h2><span class="num-paso">4</span> Resultado</h2>
+      <div id="resultado" aria-live="polite"></div>
+    </section>
+  </main>
+</body>
+</html>

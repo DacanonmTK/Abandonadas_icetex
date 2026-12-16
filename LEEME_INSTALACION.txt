@@ -1,0 +1,54 @@
+RELIQUIDADOR ICETEX v1.1.0 - INSTALACIÓN
+
+REQUISITOS
+- Python 3.15 o 3.13 de 64 bits, instalado desde el catálogo de TI (Software Center).
+- Microsoft Edge (o el navegador predeterminado).
+- Escritura en la carpeta C:\Reliquidador_ICETEX (si no se puede, usa
+  %LOCALAPPDATA%\Reliquidador_ICETEX y lo avisa).
+- Unos 2 GB libres de memoria y 2 GB de disco por corrida (Excel de cuentas + insumo del mes siguiente).
+- No necesita internet ni permisos de administrador.
+
+CONTENIDO DEL PAQUETE
+  Preparar_Entorno.bat        prepara el equipo (una vez)
+  Ejecutar_Reliquidador.bat   abre el Reliquidador
+  main.py, preparar_entorno.py, reliquidador_icetex\    la solución
+  libs\, requirements.txt     librerías (openpyxl, et_xmlfile, pyxlsb) para instalar sin internet.
+                              pyxlsb solo se usa con archivos .xlsb; si el equipo no la tiene, requiere solicitud a TI
+  plantillas\                 plantilla vacía del Excel de cuentas y archivo de tasas con las tasas
+                              actuales (también se descargan desde la pantalla, en el paso 2)
+  config.ini.ejemplo          plantilla de configuración (opcional)
+  PRUEBAS_EN_CLIENTE.txt      pruebas a realizar en el equipo del analista
+
+PASOS
+1. Copie la carpeta del paquete en su equipo (por ejemplo en Documentos).
+2. Doble clic en Preparar_Entorno.bat.
+   Revise la lista: [OK] bien, [AVISO] funciona pero revise, [FALTA] no está
+   listo y dice qué hacer.
+3. Para trabajar: doble clic en Ejecutar_Reliquidador.bat. No cierre la ventana
+   negra mientras trabaja.
+4. En la pantalla: elija mes, año y consecutivo; cargue el Excel de cuentas y el
+   archivo de tasas; pulse Validar; revise; Calcular.
+
+Preparar_Entorno.bat se puede repetir cuando quiera. Las librerías quedan en
+%LOCALAPPDATA%\Reliquidador_ICETEX\libs y no cambian otras herramientas.
+
+DÓNDE QUEDAN LAS COSAS
+  C:\Reliquidador_ICETEX\entrada\   copia de los archivos que usted carga (los originales no se tocan)
+  C:\Reliquidador_ICETEX\salida\    archivo VA (abandonadas) o VI (inactivas), reporte de control e insumo del mes siguiente
+  C:\Reliquidador_ICETEX\logs\      registro de cada corrida y de la preparación
+Nada se borra solo. Los datos no salen de su equipo.
+
+IMPORTANTE SOBRE EL ARCHIVO DE TASAS
+Debe estar guardado con Excel (con los valores calculados de Tasa EA y Tasa NDV).
+Si una fecha de vigencia no es una fecha válida, la tabla de esa llave queda
+bloqueada y sus cuentas salen como "sin tasa" hasta corregirla.
+
+CAMBIAR LA CARPETA DE TRABAJO
+  Copie config.ini.ejemplo como config.ini y edite carpeta_local.
+
+SI ALGO FALLA
+- "Se necesita Python 3.15 o 3.13 de 64 bits": avise a soporte.
+- "[FALTA] Librerías": envíe a soporte el archivo preparacion_*.txt.
+- La pantalla no se abre: copie en Edge la dirección que muestra la ventana negra.
+- El antivirus bloquea o demora la apertura: no lo desactive; avise a soporte
+  para gestionar la solicitud con TI.

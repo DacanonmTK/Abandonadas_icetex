@@ -1,0 +1,5 @@
+# Versiones exactas. Deben coincidir con los .whl de libs/ (instalación offline).
+# Sin pandas ni numpy (plan §8). Python 3.13 o 3.15 de 64 bits.
+openpyxl==3.1.5
+et_xmlfile==2.0.0
+pyxlsb==1.0.10   # solo para .xlsb; en un equipo sin ella requiere solicitud a TI

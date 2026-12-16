@@ -1,0 +1,65 @@
+proceso: Reliquidación de cuentas abandonadas ICETEX
+pool: Reliquidador ICETEX (TO-BE herramienta web local)
+vista: TO-BE
+nombre_archivo: Reliquidador_ICETEX
+
+carriles:
+  - {id: analista, nombre: Analista de captaciones}
+  - {id: herramienta, nombre: "Reliquidador (pantalla web local + motor Python)"}
+
+externos:
+  - {id: fuente, nombre: "Excel de cuentas y archivo de tasas", posicion: arriba}
+  - {id: destino, nombre: "Destino del archivo VA (fuera de la solución)", posicion: abajo}
+
+nodos:
+  - {id: inicio, tipo: inicio, nombre: Inicio de mes, carril: analista}
+  - {id: T-01, tipo: tarea, nombre: Cargar Excel de cuentas, carril: analista}
+  - {id: T-02, tipo: tarea, nombre: Cargar archivo de tasas, carril: analista}
+  - {id: T-03, tipo: tarea, nombre: Elegir mes y consecutivo, carril: analista}
+  - {id: T-09, tipo: tarea, nombre: Validar cuentas tasas y periodo, carril: herramienta}
+  - {id: G-01, tipo: exclusivo, nombre: "¿Insumo bloqueado?", carril: herramienta}
+  - {id: T-04, tipo: tarea, nombre: "Confirmar insumo (C-01) y calcular", carril: analista}
+  - {id: S-01, tipo: subproceso, nombre: Reliquidar todas las cuentas, carril: herramienta}
+  - {id: G-02, tipo: exclusivo, nombre: "¿Hay cuentas sin tasa?", carril: herramienta}
+  - {id: T-11, tipo: tarea, nombre: "Revisar cuentas sin tasa (C-02)", carril: analista}
+  - {id: G-03, tipo: exclusivo, nombre: "", carril: herramienta}
+  - {id: T-08, tipo: tarea, nombre: Generar archivo VA y reportes, carril: herramienta}
+  - {id: T-07, tipo: tarea, nombre: "Revisar totales y confirmar (C-03)", carril: analista}
+  - {id: T-10, tipo: tarea, nombre: Descargar y entregar archivo VA, carril: analista}
+  - {id: ERR-01, tipo: error, nombre: Falla de sistema, adjunto_a: S-01, carril: herramienta}
+  - {id: ERR-02, tipo: error, nombre: Falla de sistema, adjunto_a: T-08, carril: herramienta}
+  - {id: fin, tipo: fin, nombre: "Fin: archivo VA entregado", carril: analista}
+  - {id: fin2, tipo: fin, nombre: "Fin: corrida fallida", carril: herramienta}
+
+flujos:
+  - inicio > T-01
+  - T-01 > T-02
+  - T-02 > T-03
+  - T-03 > T-09
+  - T-09 > G-01
+  - G-01 > T-04: No
+  - G-01 > T-01: Sí
+  - T-04 > S-01
+  - S-01 > G-02
+  - G-02 > T-11: Sí
+  - G-02 > G-03: No
+  - T-11 > G-03
+  - G-03 > T-08
+  - T-08 > T-07
+  - T-07 > T-10
+  - T-10 > fin
+  - ERR-01 > fin2
+  - ERR-02 > fin2
+
+mensajes:
+  - fuente > T-01: Excel de cuentas armado por el analista
+  - fuente > T-02: Archivo de tasas guardado en Excel
+  - T-10 > destino: Archivo VA0101300nnn.TXT
+
+datos:
+  - {id: D-01, nombre: "Excel de cuentas (25 columnas)", entra_a: [T-01]}
+  - {id: D-02, nombre: "Archivo de tasas (.xlsx)", entra_a: [T-02]}
+  - {id: D-03, nombre: "VA0101300nnn.TXT", sale_de: [T-08]}
+  - {id: D-04, nombre: "Reporte de control (.xlsx)", sale_de: [T-08]}
+  - {id: D-05, nombre: "Insumo del mes siguiente (.xlsx)", sale_de: [T-08]}
+  - {id: A-01, tipo: almacen, nombre: "Registro de corridas (logs)", sale_de: [T-08]}
